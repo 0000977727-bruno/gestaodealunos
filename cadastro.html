@@ -1,0 +1,63 @@
+-- ============================================================
+-- banco.sql – Configuração do Banco de Dados
+-- Sistema de Gestão de Alunos
+-- UC: Testes de Back-end
+-- ============================================================
+-- COMO USAR:
+--   1. Abra o phpMyAdmin (http://localhost/phpmyadmin)
+--   2. Clique em "Importar"
+--   3. Selecione este arquivo e clique em "Executar"
+-- ============================================================
+
+-- Cria e seleciona o banco de dados
+CREATE DATABASE IF NOT EXISTS gestao_alunos
+  DEFAULT CHARACTER SET utf8mb4
+  DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE gestao_alunos;
+
+-- ------------------------------------------------------------
+-- Tabela: usuarios
+-- Armazena as contas de acesso ao sistema (login)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS usuarios (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  nome       VARCHAR(120) NOT NULL,
+  email      VARCHAR(180) NOT NULL UNIQUE,
+  senha_hash VARCHAR(255) NOT NULL,          -- armazenado com password_hash()
+  criado_em  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ------------------------------------------------------------
+-- Tabela: alunos
+-- Armazena os alunos cadastrados no sistema
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS alunos (
+  id        INT AUTO_INCREMENT PRIMARY KEY,
+  nome      VARCHAR(120) NOT NULL,
+  email     VARCHAR(180) NOT NULL UNIQUE,
+  curso     VARCHAR(100) NOT NULL,
+  turma     VARCHAR(20)  NOT NULL,
+  telefone  VARCHAR(20)  NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ------------------------------------------------------------
+-- Dados iniciais: usuário admin para testes
+-- Senha em texto: 123456
+-- Hash gerado com: password_hash('123456', PASSWORD_BCRYPT)
+-- ------------------------------------------------------------
+INSERT INTO usuarios (nome, email, senha_hash) VALUES
+  ('Administrador', 'admin@teste.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi')
+ON DUPLICATE KEY UPDATE nome = nome;  -- ignora se já existir
+
+-- ------------------------------------------------------------
+-- Dados de exemplo: alunos para a tela de listagem
+-- ------------------------------------------------------------
+INSERT INTO alunos (nome, email, curso, turma, telefone) VALUES
+  ('Ana Souza',       'ana@email.com',     'Informática para Internet', 'TI-01', '(31) 99100-0001'),
+  ('Carlos Mendes',   'carlos@email.com',  'Administração',             'ADM-02', NULL),
+  ('Beatriz Lima',    'beatriz@email.com', 'Informática para Internet', 'TI-01', '(31) 99200-0003'),
+  ('Diego Ferreira',  'diego@email.com',   'Logística',                 'LOG-01', '(31) 99300-0004'),
+  ('Fernanda Rocha',  'fernanda@email.com','Contabilidade',             'CONT-01', NULL)
+ON DUPLICATE KEY UPDATE nome = nome;
